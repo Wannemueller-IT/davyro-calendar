@@ -104,7 +104,7 @@ $(document).ready(function() {
       center: 'title',
       left:  'today prev,next'
     },
-    navLinks: true,
+    navLinks: false,
 
     defaultView: fullcalendar_views[AgenDAVUserPrefs.default_view],
     theme: false,
@@ -130,6 +130,13 @@ $(document).ready(function() {
       loading(bool);
     },
 
+    // Only day headers that can actually switch to day view (i.e. there
+    // is more than one column) should look clickable
+    viewRender: function() {
+      var headers = $('#calendar_view .fc-day-header[data-date]');
+      headers.toggleClass('fc-clickable-day-header', headers.length > 1);
+    },
+
     eventRender: event_render_callback,
     eventClick: event_click_callback,
 
@@ -144,6 +151,18 @@ $(document).ready(function() {
 
     eventResize: event_resize_callback,
     eventDrop: event_drop_callback
+  });
+
+  // Switch to day view when a week-column header is clicked - voids when
+  // day view is already active
+  $('#calendar_view').on('click', '.fc-day-header[data-date]', function(e) {
+    if ($(this).siblings('.fc-day-header[data-date]').length === 0) {
+      return;
+    }
+    e.preventDefault();
+    var date = $(this).attr('data-date');
+    $('#calendar_view').fullCalendar('changeView', 'agendaDay');
+    $('#calendar_view').fullCalendar('gotoDate', date);
   });
 
   // Event details popup
@@ -1697,6 +1716,14 @@ var event_render_callback = function event_render_callback(event, element) {
     element.css('color', fg_for_bg(event.color));
   }
 
+  // STATUS: CANCELLED is struck through, TENTATIVE is dimmed
+  if (event.status === 'CANCELLED') {
+    element.addClass('event-status-cancelled');
+  }
+  if (event.status === 'TENTATIVE') {
+    element.addClass('event-status-tentative');
+  }
+
   if (event.rrule !== undefined) {
     icons.push('fa-repeat');
   }
@@ -1716,9 +1743,11 @@ var event_render_callback = function event_render_callback(event, element) {
 
   // Hover tooltip with full time and title
   var fmt = AgenDAVDateAndTime.momentFormat[AgenDAVUserPrefs.time_format];
+  // FullCalendar sets end to null on zero-duration events, so show no end time
+  var end = event.end ? ' - ' + event.end.format(fmt) : '';
   var tooltip = event.allDay
     ? event.title
-    : event.start.format(fmt) + ' - ' + event.end.format(fmt) + ' ' + event.title;
+    : event.start.format(fmt) + end + ' ' + event.title;
   element.attr('title', tooltip);
 
 };
@@ -2371,6 +2400,3 @@ var handle_expired_session = function handle_expired_session() {
     }
   });
 };
-
-
-// vim: sw=2 tabstop=2

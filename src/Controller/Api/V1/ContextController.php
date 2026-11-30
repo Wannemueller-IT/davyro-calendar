@@ -6,6 +6,7 @@ namespace AgenDAV\Controller\Api\V1;
 
 use AgenDAV\CalDAV\Resource\Calendar;
 use AgenDAV\Data\Principal;
+use AgenDAV\Data\Helper\Color;
 use AgenDAV\Data\WebCalFeedState;
 use AgenDAV\Davyro\CalendarAccess;
 use AgenDAV\Davyro\WebCal\WebCalFeedStateRepository;
@@ -103,7 +104,7 @@ final class ContextController extends ApiController
                 'id' => $id,
                 'mailbox_id' => $access->publicMailboxId($mailboxId),
                 'name' => (string) ($subscription->getProperty(Calendar::DISPLAYNAME) ?: 'WebCal'),
-                'color' => (string) ($subscription->getProperty(Calendar::COLOR) ?: '#6875f5'),
+                'color' => Color::toHex($subscription->getProperty(Calendar::COLOR) ?: '#6875f5'),
                 'kind' => 'subscription',
                 'is_primary' => false,
                 'writable' => false,

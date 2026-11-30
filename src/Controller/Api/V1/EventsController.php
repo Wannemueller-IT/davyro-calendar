@@ -9,6 +9,7 @@ use AgenDAV\CalDAV\Resource\CalendarObject;
 use AgenDAV\Data\MailboxCalendarBinding;
 use AgenDAV\Data\Principal;
 use AgenDAV\Data\Reminder;
+use AgenDAV\Data\Helper\Color;
 use AgenDAV\Data\WebCalFeedState;
 use AgenDAV\Davyro\BrowserEventReference;
 use AgenDAV\Davyro\CalendarAccess;
@@ -404,6 +405,8 @@ final class EventsController extends ApiController
             'calendar_id' => $calendarId,
             'organizer_mailbox_id' => $this->access()->publicMailboxId($mailAccountId),
             'title' => $instance->getSummary(),
+            'color' => Color::toHex($instance->getColor()),
+            'status' => $instance->getStatus() ?: 'CONFIRMED',
             'start' => $instance->getStart()->format(DATE_ATOM),
             'end' => $instance->getEnd()->format(DATE_ATOM),
             'all_day' => $instance->isAllDay(),

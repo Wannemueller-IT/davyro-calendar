@@ -124,6 +124,42 @@ SQL);
         };
     }
 
+    /** @dataProvider upstreamEventProperties */
+    public function testNativeApiRetainsStatusColorsAndZeroDuration(string $status, string $color, string $expectedColor): void
+    {
+        $this->ensureActiveSessionMailbox();
+        $binding = $this->bindings->ensurePrimary(1, 5, 10, 't1-u5', 'mailbox-10', '/calendars/t1-u5/mailbox-10/', 'Primary');
+        $event = new \AgenDAV\Event\VObjectEvent(\Sabre\VObject\Reader::read(implode("\r\n", [
+            'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Davyro//Upstream test//EN',
+            'BEGIN:VEVENT', 'UID:upstream-status-test', 'DTSTAMP:20260910T100000Z',
+            'DTSTART:20260910T100000Z', 'DTEND:20260910T100000Z',
+            'SUMMARY:Zero duration', 'STATUS:'.$status, 'COLOR:'.$color,
+            'END:VEVENT', 'END:VCALENDAR', '',
+        ])));
+        $object = (new CalendarObject($binding->calendarUrl().'upstream-status-test.ics', $event))->setEtag('"test"');
+        $this->client->method('fetchObjectsOnCalendar')->willReturn([$object]);
+        $request = (new ServerRequestFactory())->createServerRequest('GET', '/api/v1/events')->withQueryParams([
+            'from' => '2026-09-10T00:00:00Z', 'to' => '2026-09-11T00:00:00Z',
+        ]);
+        $response = (new EventsController($this->container))->list($request, (new ResponseFactory())->createResponse());
+        self::assertSame(200, $response->getStatusCode());
+        $events = json_decode((string) $response->getBody(), true)['data'];
+        self::assertCount(1, $events);
+        self::assertSame(strtoupper($status), $events[0]['status']);
+        self::assertSame($expectedColor, $events[0]['color']);
+        self::assertSame($events[0]['start'], $events[0]['end']);
+        self::assertTrue($events[0]['can_edit']);
+    }
+
+    public static function upstreamEventProperties(): array
+    {
+        return [
+            ['cancelled', 'navy', '#000080'],
+            ['tentative', 'limegreen', '#32cd32'],
+            ['CONFIRMED', '#112233', '#112233'],
+        ];
+    }
+
     public function testPrimaryCalendarDeletionReturnsConflictWithoutCallingCalDav(): void
     {
         $binding = $this->bindings->ensurePrimary(

@@ -65,7 +65,7 @@ services:
       - --configuration
       - tests/phpunit.xml
       - --filter
-      - BaikalProvisioningContractTest
+      - 'BaikalProvisioningContractTest|SessionLifetimeMigrationContractTest'
     networks:
       - contract
     security_opt:

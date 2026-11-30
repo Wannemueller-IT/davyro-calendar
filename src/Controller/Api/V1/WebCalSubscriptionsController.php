@@ -193,7 +193,7 @@ final class WebCalSubscriptionsController extends ApiController
             'mailbox_id' => $this->access()->publicMailboxId((int) $subscription->getProperty(self::MAILBOX_PROPERTY)),
             'url_hint' => $state?->getUrlHint(),
             'name' => $subscription->getProperty(Calendar::DISPLAYNAME),
-            'color' => $subscription->getProperty(Calendar::COLOR),
+            'color' => \AgenDAV\Data\Helper\Color::toHex($subscription->getProperty(Calendar::COLOR)),
             'status' => $state?->getStatus() ?? WebCalFeedState::STATUS_ERROR,
             'last_success_at' => $state?->getLastSuccessAt()?->format(DATE_ATOM),
             'next_refresh_at' => $state?->getNextRefreshAt()?->format(DATE_ATOM),

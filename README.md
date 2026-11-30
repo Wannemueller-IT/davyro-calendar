@@ -21,6 +21,11 @@ Damit sind [CVE-2026-108082](https://symfony.com/cve-2026-108082) und
 nachgereichten Header-Whitespace-Korrektur behoben. `composer audit --locked`
 prüft den vollständigen PHP-Abhängigkeitsstand in CI.
 
+Zusätzlich verwenden wir `symfony/security-core` 7.4.25 und `twig/twig` 3.31.1.
+Relevante Fehlerkorrekturen aus AgenDAV 3.4.0 sind gezielt übernommen, ohne die
+Davyro-Anmeldung und native Oberfläche durch den Upstream-Produktfluss zu ersetzen.
+Der genaue Umfang und die ausgelassenen Funktionen stehen in [UPSTREAM.md](UPSTREAM.md).
+
 ```bash
 cp .env.example .env
 # Lokal direkt startbar; vor Produktion alle Beispiel-Secrets ersetzen

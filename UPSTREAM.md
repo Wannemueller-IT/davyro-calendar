@@ -12,6 +12,43 @@ Upstream-Änderungen werden niemals direkt auf Davyro `main` gezogen. Ein
 Sync-Branch wird gegen `upstream/main` aktualisiert und durchläuft Build,
 Migrationen, Kalender-E2E, Navigation und Security-Smokes in einem Pull Request.
 
+## Selektive Übernahme aus AgenDAV 3.4.0 (30. November 2026)
+
+Verglichen wurden Davyro `8758a52b` und AgenDAV `b7563c70`. Statt eines
+vollständigen Merges werden folgende Upstream-Korrekturen übernommen:
+
+- `b3e4983f`: Wechsel von Wochenkopf zur Tagesansicht in der Legacy-Oberfläche.
+- `da823895`: breitere `sessions.sess_lifetime`-Spalte für alte MySQL-/MariaDB-Installationen.
+- `bb849fb1`: DBAL-Mindestanforderung 4.3; unser Lockfile bleibt bei 4.4.3.
+- `8e781e01`, `180b6738`: CSS3-Farbnamen für Termine und Kalender.
+- `7b5429fb`: Darstellung von Terminen mit identischem Beginn und Ende.
+- `aae17c05`: abgesagte und vorläufige Termine anhand von `STATUS` kennzeichnen.
+
+Die native API ergänzt `status` und `color` im Termin-DTO und normalisiert
+WebCal-Kalenderfarben. Der zugehörige Davyro-Mail-PR stellt diese Informationen
+auch in der Vue-Oberfläche dar. Die API-Felder sind additive, rückwärtskompatible
+Erweiterungen. Terminstatus und Teilnehmerantwort (`PARTSTAT`) bleiben getrennt.
+
+Nicht übernommen werden Autologin, Kiosk-Modus, der globale Legacy-Schreibschutz,
+das separate AgenDAV-Dark-Theme und die initial versteckte Kalenderliste. Diese
+Funktionen sind für den aktuellen Produktfluss nicht erforderlich oder müssten
+zuerst durchgängig in unsere native API und das gemeinsame UI integriert werden.
+Ticketlogin, Sitzungswiderruf, Postfach-/Mandantengrenzen und Navigation bleiben
+unverändert. Baïkal und unsere gepinnten PHP-/Container-Versionen bleiben erhalten.
+
+Upstream-Lockfiles werden nicht übernommen: Unser bereinigter npm-Stand bleibt
+erhalten. `symfony/security-core` wird auf 7.4.25 und `twig/twig` auf 3.31.1
+aktualisiert; Composer- und npm-Audit müssen ohne Befunde bestehen.
+
+Die neue Sitzungsmigration wird gegen eine isolierte MariaDB geprüft: schmale
+Altspalten, bereits sichere Spalten, vorhandene Indizes, Erhalt der Sitzungsdaten
+und wiederholtes Ausführen. Die bestehenden Baïkal-, API-, Mandanten- und
+Sitzungstests bleiben Teil der Abnahme. Es erfolgt keine automatische Rückstufung
+der Spalte bei einem Rollback, weil dies den Überlauf erneut ermöglichen würde.
+
+Da dies eine selektive Übernahme ist, werden weder die komplette AgenDAV-Version
+auf 3.4.0 angehoben noch die verbleibenden Upstream-Commits als gemergt markiert.
+
 ## Baïkal
 
 - Release: 0.12.1

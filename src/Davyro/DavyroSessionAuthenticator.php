@@ -61,6 +61,7 @@ final class DavyroSessionAuthenticator
             $mailboxes,
             function () use (
                 $embedded,
+                $payload,
                 $user,
                 $principal,
                 $tenantPrefix,
@@ -106,6 +107,7 @@ final class DavyroSessionAuthenticator
                 $session->set('davyro.initial_mail_account_id', $selectedId);
                 $session->set('davyro.active_mail_account_id', $selectedId);
                 $session->set('davyro.embedded', $embedded);
+                $session->set('davyro.theme', is_array($payload['theme'] ?? null) ? $payload['theme'] : []);
 
                 $home = (string) $session->get('calendar_home_set', '');
                 if ($home === '') {

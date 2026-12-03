@@ -482,9 +482,9 @@ body.davyro-embedded {
     #shortcut_add_event {
       min-height: 34px;
       padding: 6px 12px;
-      border: 1px solid @brand-primary;
+      border: 1px solid var(--ci-primary);
       border-radius: 4px;
-      background: @brand-primary;
+      background: var(--ci-primary);
       background-image: none;
       box-shadow: none;
       color: #fff;
@@ -493,8 +493,8 @@ body.davyro-embedded {
 
       &:hover,
       &:focus {
-        border-color: darken(@brand-primary, 5%);
-        background: darken(@brand-primary, 5%);
+        border-color: var(--ci-primary);
+        background: var(--ci-primary);
       }
     }
 
@@ -568,9 +568,9 @@ body.davyro-embedded {
       color: #49515c;
 
       &:hover {
-        border-color: @brand-primary;
-        background: @agendavbgHoverPseudobutton !important;
-        color: @brand-primary;
+        border-color: var(--ci-primary);
+        background: var(--ci-primary-50) !important;
+        color: var(--ci-primary);
       }
     }
   }
@@ -622,9 +622,9 @@ body.davyro-embedded {
   }
 
   .fc button.fc-state-active {
-    border-color: mix(@brand-primary, #fff, 35%);
-    background: @agendavbgHoverPseudobutton;
-    color: @brand-primary;
+    border-color: var(--ci-primary-50);
+    background: var(--ci-primary-50);
+    color: #26394f;
   }
 
   .fc button.fc-state-disabled {
@@ -657,7 +657,7 @@ body.davyro-embedded {
   }
 
   .fc-now-indicator {
-    border-color: @brand-secondary;
+    border-color: var(--ci-primary);
   }
 
   .fc-event {

@@ -49,6 +49,17 @@ class TwigGlobalsMiddleware implements MiddlewareInterface
         );
 
         $session = $this->container->get('session');
+        $theme = (array) $session->get('davyro.theme', []);
+        $colors = [];
+        foreach (['primary_color' => '#613583', 'secondary_color' => '#0F766E'] as $key => $default) {
+            $value = $theme[$key] ?? null;
+            $colors[$key] = is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? $value : $default;
+        }
+        $channels = array_map(fn ($value) => hexdec($value) / 255, str_split(substr($colors['primary_color'], 1), 2));
+        $linear = array_map(fn ($value) => $value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4, $channels);
+        $luminance = 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
+        $colors['foreground'] = 1.05 / ($luminance + 0.05) >= ($luminance + 0.05) / 0.05918921929582411 ? '#FFFFFF' : '#111827';
+        $twig->addGlobal('davyro_brand', $colors);
         $twig->addGlobal('davyro_embedded', (bool) $session->get('davyro.embedded', false));
         $twig->addGlobal('displayname', $session->has('displayname') ? $session->get('displayname') : '');
         $twig->addGlobal('calendar_subscriptions', $this->container->get('calendar.subscriptions'));

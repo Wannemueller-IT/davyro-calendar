@@ -11,6 +11,25 @@ use RuntimeException;
 
 final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthority
 {
+    private ?string $colorMode = null;
+    private array $settingsOrigins = [];
+    private ?string $settingsUrl = null;
+
+    public function settingsUrl(): ?string
+    {
+        return $this->settingsUrl;
+    }
+
+    public function settingsOrigins(): array
+    {
+        return $this->settingsOrigins;
+    }
+
+    public function colorMode(): ?string
+    {
+        return $this->colorMode;
+    }
+
     public function __construct(
         private readonly string $mailInternalUrl,
         private readonly string $sharedSecret,
@@ -23,6 +42,9 @@ final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthor
 
     public function checkSession(int $reference, int $tenantId, int $userId): bool
     {
+        $this->colorMode = null;
+        $this->settingsOrigins = [];
+        $this->settingsUrl = null;
         if ($reference < 1 || $tenantId < 1 || $userId < 1) {
             return false;
         }
@@ -42,6 +64,19 @@ final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthor
         $payload = json_decode((string) $response->getBody(), true);
         if (!is_array($payload) || !is_bool($payload['valid'] ?? null)) {
             throw new RuntimeException('Invalid calendar session validation response');
+        }
+
+        $mode = $payload['color_mode'] ?? null;
+        if ($payload['valid'] && in_array($mode, ['light', 'dark', 'system'], true)) {
+            $this->colorMode = $mode;
+        }
+
+        if ($payload['valid'] && is_array($payload['settings_origins'] ?? null)) {
+            $this->settingsOrigins = $payload['settings_origins'];
+        }
+
+        if ($payload['valid'] && is_string($payload['settings_url'] ?? null)) {
+            $this->settingsUrl = $payload['settings_url'];
         }
 
         return $payload['valid'];

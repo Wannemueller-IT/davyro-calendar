@@ -99,6 +99,7 @@ class AuthMiddleware implements MiddlewareInterface
         // Twig middleware runs before, overwrite app language with the user settings with english as fallback
         $twig = $this->container->get('twig');
         $twig->addGlobal('lang', $locale);
+        $twig->addGlobal('davyro_color_mode', $this->container->get('session')->get('davyro.color_mode', 'light'));
         $translations = $translator->getCatalogue($locale)->all('messages');
         $twig->addGlobal('translations', $translations ?: $translator->getCatalogue('en')->all('messages'));
     }

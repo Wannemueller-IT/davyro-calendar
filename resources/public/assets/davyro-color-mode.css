@@ -1,0 +1,48 @@
+:root {
+    --davyro-calendar-canvas: #f7f8fa;
+    --davyro-calendar-surface: #fff;
+    --davyro-calendar-muted-surface: #f0f4f8;
+    --davyro-calendar-ink: #1f2937;
+    --davyro-calendar-muted: #566476;
+    --davyro-calendar-border: #dce3ea;
+    --davyro-calendar-link: #613583;
+}
+:root[data-davyro-color-mode='dark'] {
+    color-scheme: dark;
+    --davyro-calendar-canvas: #292929;
+    --davyro-calendar-surface: #343434;
+    --davyro-calendar-muted-surface: #414141;
+    --davyro-calendar-ink: #f2f2f2;
+    --davyro-calendar-muted: #c6c6c6;
+    --davyro-calendar-border: #606060;
+    --davyro-calendar-link: #dfc3f1;
+}
+@media (prefers-color-scheme: dark) {
+    :root[data-davyro-color-mode='system'] {
+        color-scheme: dark;
+        --davyro-calendar-canvas: #292929;
+        --davyro-calendar-surface: #343434;
+        --davyro-calendar-muted-surface: #414141;
+        --davyro-calendar-ink: #f2f2f2;
+        --davyro-calendar-muted: #c6c6c6;
+        --davyro-calendar-border: #606060;
+        --davyro-calendar-link: #dfc3f1;
+    }
+}
+html[data-davyro-color-mode] body {
+    background: var(--davyro-calendar-surface);
+    color: var(--davyro-calendar-ink);
+}
+html[data-davyro-color-mode] :is(.form-control, .modal-content, .dropdown-menu, .popover, .panel, .navbar-default) {
+    background-color: var(--davyro-calendar-surface);
+    color: var(--davyro-calendar-ink);
+    border-color: var(--davyro-calendar-border);
+}
+html[data-davyro-color-mode] :is(.help-block, .text-muted, .navbar-default .navbar-nav > li > a) { color: var(--davyro-calendar-muted); }
+html[data-davyro-color-mode] :is(.fc-unthemed td, .fc-unthemed th, .fc-unthemed .fc-divider, .fc-unthemed .fc-content, .modal-header, .modal-footer) {
+    border-color: var(--davyro-calendar-border);
+}
+html[data-davyro-color-mode] :is(.fc-unthemed .fc-today, .fc-unthemed .fc-divider, .well) {
+    background: var(--davyro-calendar-muted-surface);
+}
+html[data-davyro-color-mode] a:not(.btn, .fc-event) { color: var(--davyro-calendar-link); }

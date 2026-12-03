@@ -1,7 +1,18 @@
 {% extends 'layout.html' %}
 
 {% block content %}
-{% include 'parts/navbar.html' %}
+<style>
+  #prefs_form input[type="radio"], #prefs_form input[type="checkbox"] {
+    accent-color: var(--davyro-primary, #613583);
+  }
+  #prefs_form .davyro-calendar-preferences-save {
+    background-color: var(--davyro-primary, #613583);
+    border-color: var(--davyro-primary, #613583);
+    color: #fff;
+  }
+</style>
+{% if not account_settings %}{% include 'parts/navbar.html' %}{% endif %}
+{% if account_settings and preferences_saved %}<p role="status">{% trans %}messages.calendar_preferences_saved{% endtrans %}</p>{% endif %}
   <div class="container">
     <h1>{% trans %}labels.preferences{% endtrans %}</h1>
 
@@ -9,6 +20,7 @@
     <form method="post" id="prefs_form">
     <input type="hidden" name="_token" value="{{ csrf_token.getValue() }}">
 
+{% if not account_settings %}
     <div class="form-group">
         <label for="language">{% trans %}labels.language{% endtrans %}</label>
         <select class="form-control" name="language">
@@ -48,6 +60,7 @@
         </label>
     </div>
 
+{% endif %}
     <div class="form-group">
         <label for="weekstart">{% trans %}labels.weekstart{% endtrans %}</label>
         <br>
@@ -71,6 +84,7 @@
         <span class="help-block">{% trans %}messages.help_timezone{% endtrans %}</span>
     </div>
 
+{% if not account_settings %}
     <div class="form-group">
         <label for="default_calendar">{% trans %}labels.defaultcalendar{% endtrans %}</label>
         <select class="form-control" name="default_calendar">
@@ -83,6 +97,7 @@
         <span class="help-block">{% trans %}messages.help_defaultcalendar{% endtrans %}</span>
     </div>
 
+{% endif %}
     <div class="form-group">
         <label for="default_view">{% trans %}labels.default_view{% endtrans %}</label>
         <select class="form-control" name="default_view">
@@ -119,6 +134,7 @@
     </div>
 
 
+{% if not account_settings %}
     <div class="form-group">
         <label for="list_days">{% trans %}labels.list_days{% endtrans %}</label>
         <select class="form-control" name="list_days">
@@ -131,6 +147,7 @@
         <span class="help-block">{% trans %}messages.help_list_days{% endtrans %}</span>
     </div>
 
+{% endif %}
     <div class="form-group">
         <label for="hide_weekends">{% trans %}labels.hide_weekends{% endtrans %}</label>
         <br>
@@ -170,6 +187,7 @@
         <span class="help-block">{% trans %}messages.help_working_hours{% endtrans %}</span>
     </div>
 
+{% if not account_settings %}
     <div class="form-group">
         <label for="default_reminder_count">{% trans %}labels.default_reminder{% endtrans %}</label>
         <div class="row">
@@ -193,9 +211,10 @@
         <span class="help-block">{% trans %}messages.help_default_reminder{% endtrans %}</span>
     </div>
 
+{% endif %}
     <div id="prefs_buttons">
-      <input type="submit" class="btn btn-success" value="{% trans %}labels.save_and_return{% endtrans %}">
-      <a href="{{ url_for('calendar') }}" id="return_button" class="btn btn-link">{% trans %}labels.discard_changes{% endtrans %}</a>
+      <input type="submit" class="btn btn-success{% if account_settings %} davyro-calendar-preferences-save{% endif %}" value="{% if account_settings %}{% trans %}labels.save{% endtrans %}{% else %}{% trans %}labels.save_and_return{% endtrans %}{% endif %}">
+      {% if not account_settings %}<a href="{{ url_for('calendar') }}" id="return_button" class="btn btn-link">{% trans %}labels.discard_changes{% endtrans %}</a>{% endif %}
     </div>
 
     </form>

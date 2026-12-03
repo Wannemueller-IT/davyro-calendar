@@ -29,6 +29,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Slim\Exception\HttpBadRequestException;
 use Slim\Interfaces\RouteParserInterface;
+use Slim\Routing\RouteContext;
 
 class Preferences
 {
@@ -55,6 +56,8 @@ class Preferences
             'preferences.html',
             [
                 'scripts' => [],
+                'account_settings' => RouteContext::fromRequest($request)->getRoute()?->getName() === 'account-settings.calendar',
+                'preferences_saved' => ($request->getQueryParams()['saved'] ?? null) === '1',
                 'available_timezones' => DateHelper::getAllTimeZones(),
                 'available_languages' => $this->container->get('languages'),
                 'timezone' => $preferences->get('timezone'),
@@ -84,6 +87,18 @@ class Preferences
         ResponseInterface $response
     ): ResponseInterface {
         $input = (array) ($request->getParsedBody() ?? []);
+        $inSettings = RouteContext::fromRequest($request)->getRoute()?->getName() === 'account-settings.calendar.save';
+        $preferences = $this->container->get(UserContext::class)->getPreferences();
+        if ($inSettings) {
+            // Profile fields owned by the legacy view are not exposed in the
+            // Hub; preserve their stored values when saving native options.
+            $input = array_intersect_key($input, array_flip([
+                'timezone', 'weekstart', 'show_week_nb', 'show_now_indicator', 'default_view',
+                'hide_weekends', 'working_hours_start', 'working_hours_end',
+            ])) + array_intersect_key($preferences->getAll(), array_flip([
+                'language', 'default_calendar', 'date_format', 'time_format', 'list_days',
+            ]));
+        }
 
         $required = [
             'language', 'timezone', 'default_calendar', 'date_format',
@@ -99,7 +114,6 @@ class Preferences
         }
 
         $username = $this->container->get('session')->get('username');
-        $preferences = $this->container->get(UserContext::class)->getPreferences();
         $preferences->setAll([
             'language' => $input['language'],
             'timezone' => $input['timezone'],
@@ -111,24 +125,27 @@ class Preferences
             'show_now_indicator' => ($input['show_now_indicator'] ?? null) === 'true',
             'list_days' => $input['list_days'] ?? null,
             'default_view' => $input['default_view'] ?? null,
-            'default_reminder' => $this->parseDefaultReminder($input),
+            'default_reminder' => $inSettings ? $preferences->get('default_reminder') : $this->parseDefaultReminder($input),
             'hide_weekends' => ($input['hide_weekends'] ?? null) === 'true',
             'working_hours_start' => $this->parseWorkingHour($input['working_hours_start'] ?? null),
-            'working_hours_end' => $this->parseWorkingHour($input['working_hours_end'] ?? null),
+            'working_hours_end' => $this->parseWorkingHour($input['working_hours_end'] ?? null, allowEndOfDay: true),
         ]);
         $this->container->get('preferences.repository')->save($username, $preferences);
 
         /** @var RouteParserInterface $routeParser */
         $routeParser = $this->container->get(RouteParserInterface::class);
-        return $response
-            ->withStatus(302)
-            ->withHeader('Location', $routeParser->urlFor('calendar'));
+        $destination = $inSettings ? $routeParser->urlFor('account-settings.calendar', [], ['saved' => '1']) : $routeParser->urlFor('calendar');
+
+        return $response->withStatus(302)->withHeader('Location', $destination);
     }
 
-    private function parseWorkingHour(?string $value): ?string
+    private function parseWorkingHour(?string $value, bool $allowEndOfDay = false): ?string
     {
         if ($value === null || $value === '') {
             return null;
+        }
+        if ($allowEndOfDay && $value === '24:00') {
+            return $value;
         }
         if (!preg_match('/^([01]\d|2[0-3]):00$/', $value)) {
             return null;

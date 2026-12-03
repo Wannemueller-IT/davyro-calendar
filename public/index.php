@@ -83,7 +83,7 @@ $container->set(RouteParserInterface::class, $app->getRouteCollector()->getRoute
 
 $app->add(new CsrfMiddleware($container));
 $app->add(new NoStoreMiddleware());
-$app->add(new SecurityHeadersMiddleware());
+$app->add(new SecurityHeadersMiddleware($container));
 
 // Routing + error handling come last so they run first
 $app->addRoutingMiddleware();

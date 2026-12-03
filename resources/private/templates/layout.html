@@ -4,12 +4,19 @@
         <title>{{ title }}</title>
         <link rel="shortcut icon" href="{{ asset(favicon, 'img') }}" />
         <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+        {% if davyro_shared_ui %}
+            <link rel="stylesheet" href="{{ asset('assets/dist/davyro-ui/tokens.css') }}" />
+            <link rel="stylesheet" href="{{ asset('assets/dist/davyro-ui/toast.css') }}" />
+            <script type="module" src="{{ asset('assets/davyro-toast-bridge.js') }}"></script>
+        {% endif %}
         {% if stylesheets is defined %}
             {% for stylesheet in stylesheets %}
             <link href="{{ asset(stylesheet, 'css') }}" rel="stylesheet" type="text/css" />
             {% endfor %}
         {% endif %}
 
+        <link href="{{ asset('dist/css/brand.css', 'css') }}" rel="stylesheet" type="text/css" />
+        <style>:root { --ci-primary: {{ davyro_brand.primary_color|default('#613583') }}; --ci-primary-foreground: {{ davyro_brand.foreground|default('#FFFFFF') }}; --ci-secondary: {{ davyro_brand.secondary_color|default('#0F766E') }}; }</style>
         {% if print_stylesheets is defined %}
             {% for stylesheet in print_stylesheets %}
             <link href="{{ asset(stylesheet, 'css') }}" rel="stylesheet" media="print" type="text/css" />

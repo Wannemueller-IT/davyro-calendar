@@ -1,0 +1,38 @@
+/* Brand colors are independent of light/dark surfaces. Status colors remain semantic. */
+:root {
+  --ci-surface: var(--hub-surface, var(--davyro-surface, #FFFFFF));
+  --ci-primary: var(--theme-primary, #613583);
+  --ci-secondary: var(--theme-secondary, #0F766E);
+  --ci-primary-foreground: var(--theme-primary-text, #FFFFFF);
+  --ci-secondary-foreground: var(--theme-secondary-text, #FFFFFF);
+  --ci-button: var(--theme-button-bg, var(--ci-primary));
+  --ci-button-foreground: var(--theme-button-text, var(--ci-primary-foreground));
+  --ci-button-hover: color-mix(in srgb, var(--ci-button) 90%, black);
+  --ci-link: var(--theme-link, var(--ci-primary));
+  --ci-primary-50: color-mix(in srgb, var(--ci-primary) 5%, var(--ci-surface, white));
+  --ci-primary-100: color-mix(in srgb, var(--ci-primary) 10%, var(--ci-surface, white));
+  --ci-primary-200: color-mix(in srgb, var(--ci-primary) 20%, var(--ci-surface, white));
+  --ci-primary-300: color-mix(in srgb, var(--ci-primary) 40%, var(--ci-surface, white));
+  --ci-primary-400: color-mix(in srgb, var(--ci-primary) 70%, var(--ci-surface, white));
+  --ci-primary-500: color-mix(in srgb, var(--ci-primary) 100%, black);
+  --ci-primary-600: color-mix(in srgb, var(--ci-primary) 100%, black);
+  --ci-primary-700: color-mix(in srgb, var(--ci-primary) 90%, black);
+  --ci-primary-800: color-mix(in srgb, var(--ci-primary) 80%, black);
+  --ci-primary-900: color-mix(in srgb, var(--ci-primary) 65%, black);
+  --ci-primary-950: color-mix(in srgb, var(--ci-primary) 50%, black);
+}
+
+a { color: var(--ci-link); }
+.btn-primary, .btn-primary:active, .btn-primary:focus { background: var(--ci-primary); border-color: var(--ci-primary); color: var(--ci-primary-foreground); }
+.btn-primary:hover { background: var(--ci-button-hover); border-color: var(--ci-primary); }
+input:focus, select:focus, textarea:focus { border-color: var(--ci-primary); box-shadow: 0 0 0 2px var(--ci-primary-100); }
+
+.label-primary, .progress-bar, .nav-pills > li.active > a,
+.nav-pills > li.active > a:hover, .nav-pills > li.active > a:focus,
+.list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus,
+.pagination > .active > a, .pagination > .active > span,
+.dropdown-menu > .active > a, .dropdown-menu > .active > a:hover {
+  background-color: var(--ci-primary); border-color: var(--ci-primary); color: var(--ci-primary-foreground);
+}
+
+:is(.bg-teal-500, .bg-teal-600, .bg-teal-700).text-white { color: var(--ci-secondary-foreground); }

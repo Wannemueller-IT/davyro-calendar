@@ -404,6 +404,11 @@ var show_error = function show_error(title, message) {
   // Hide loading indicator
   loading(false);
 
+  if (window.davyroCalendarToast) {
+    window.davyroCalendarToast('error', title, message);
+    return;
+  }
+
   $('#popup').freeow(title, message,
     {
       classes: ['popup_error'],
@@ -425,6 +430,11 @@ var show_error = function show_error(title, message) {
 
 
 var show_success = function show_success(title, message) {
+  if (window.davyroCalendarToast) {
+    window.davyroCalendarToast('success', title, message);
+    return;
+  }
+
   $('#popup').freeow(title, message,
     {
       classes: ['popup_success'],

@@ -31,6 +31,10 @@ class TwigGlobalsMiddleware implements MiddlewareInterface
         $twig->addGlobal('stylesheets', $this->container->get('stylesheets'));
         $twig->addGlobal('print_stylesheets', $this->container->get('print.stylesheets'));
         $twig->addGlobal('scripts', $this->container->get('scripts'));
+        $twig->addGlobal(
+            'davyro_shared_ui',
+            is_file(dirname(__DIR__, 2).'/resources/public/assets/dist/davyro-ui/toast.js')
+        );
         $translator = $this->container->get('translator');
         $locale = $translator->getLocale();
         $twig->addGlobal('lang', $locale);

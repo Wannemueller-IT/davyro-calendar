@@ -22,6 +22,11 @@
             <span class="sr-only">Zurück zum Davyro Hub</span>
           </a>
         </li>
+        <li>
+          <a href="{{ davyro_hub_url|trim('/') }}/account/settings?tab=calendar">
+            {{ lang starts with 'de' ? 'Einstellungen' : 'Settings' }}
+          </a>
+        </li>
         {% endif %}
         <li>
         <a class="prefs" href="{{ url_for('preferences') }}">

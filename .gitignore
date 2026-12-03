@@ -42,3 +42,4 @@ public/test-calendar.ics
 /bower_components/
 /dist/
 .idea
+/resources/public/assets/dist/davyro-ui/

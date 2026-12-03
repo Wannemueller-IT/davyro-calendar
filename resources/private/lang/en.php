@@ -106,6 +106,7 @@ $translations = [
     'labels.delete' => 'Delete',
     'labels.add' => 'Add',
     'labels.close' => 'Close',
+    'messages.calendar_preferences_saved' => 'Calendar settings saved.',
     'labels.save' => 'Save',
     'labels.create' => 'Create',
     'labels.create_calendar' => 'Create new calendar',

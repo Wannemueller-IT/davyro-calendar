@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}">
+<html lang="{{ lang }}" data-davyro-color-mode="{{ davyro_color_mode | default('light') }}">
     <head>
         <title>{{ title }}</title>
         <link rel="shortcut icon" href="{{ asset(favicon, 'img') }}" />
@@ -17,6 +17,7 @@
 
         <link href="{{ asset('dist/css/brand.css', 'css') }}" rel="stylesheet" type="text/css" />
         <style>:root { --ci-primary: {{ davyro_brand.primary_color|default('#613583') }}; --ci-primary-foreground: {{ davyro_brand.foreground|default('#FFFFFF') }}; --ci-secondary: {{ davyro_brand.secondary_color|default('#0F766E') }}; }</style>
+        <link rel="stylesheet" href="{{ asset('assets/davyro-color-mode.css') }}" />
         {% if print_stylesheets is defined %}
             {% for stylesheet in print_stylesheets %}
             <link href="{{ asset(stylesheet, 'css') }}" rel="stylesheet" media="print" type="text/css" />

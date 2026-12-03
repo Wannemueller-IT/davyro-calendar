@@ -22,6 +22,12 @@ final class DavyroSessionGuard
         $valid = $reference > 0 && $tenantId > 0 && $userId > 0
             && $this->session->get('username') === 't'.$tenantId.'-u'.$userId
             && $this->authority->checkSession($reference, $tenantId, $userId);
+        if ($valid && $this->authority instanceof CalendarBridgeClient) {
+            $this->session->set('davyro.color_mode', $this->authority->colorMode());
+            $this->session->set('davyro.settings_origins', $this->authority->settingsOrigins());
+            $this->session->set('davyro.settings_url', $this->authority->settingsUrl());
+        }
+
         if (!$valid) {
             // Remove stored CalDAV credentials too; old sessions without a
             // reference are deliberately not grandfathered into this contract.

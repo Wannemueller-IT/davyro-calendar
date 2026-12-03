@@ -88,6 +88,13 @@ return function (App $app) {
     // Authenticated routes
     $app->group('', function (RouteCollectorProxy $g) use ($container) {
         $g->get('/', function (ServerRequestInterface $request, ResponseInterface $response) use ($container) {
+            $mail = $container->has('davyro.mail_url') ? $container->get('davyro.mail_url') : null;
+            if ($container->has('davyro.hub_required') && $container->get('davyro.hub_required')
+                && !$container->get('session')->get('davyro.embedded', false)
+                && is_string($mail) && $mail !== '') {
+                return $response->withStatus(302)->withHeader('Location', rtrim($mail, '/') . '/calendar');
+            }
+
             $body = $container->get('twig')->render('calendar.html', [
                 'json_config' => (new JavaScriptCode($container))->renderConfig($request),
             ]);
@@ -95,6 +102,20 @@ return function (App $app) {
             return $response;
         })->setName('calendar');
 
+        $g->get('/settings', function (ServerRequestInterface $request, ResponseInterface $response) use ($container) {
+            $url = $container->get('session')->get('davyro.settings_url');
+            if (!is_string($url) || $url === '') {
+                return $response->withStatus(302)->withHeader(
+                    'Location',
+                    \Slim\Routing\RouteContext::fromRequest($request)->getRouteParser()->urlFor('preferences'),
+                );
+            }
+            $response->getBody()->write($container->get('twig')->render('suite-settings.html', ['settings_url' => $url]));
+
+            return $response->withHeader('Cache-Control', 'private, no-store');
+        })->setName('suite.settings');
+        $g->get('/account-settings/calendar', Preferences::class . ':indexAction')->setName('account-settings.calendar');
+        $g->post('/account-settings/calendar', Preferences::class . ':saveAction')->setName('account-settings.calendar.save');
         $g->get('/preferences', Preferences::class . ':indexAction')->setName('preferences');
         $g->post('/preferences', Preferences::class . ':saveAction')->setName('preferences.save');
 

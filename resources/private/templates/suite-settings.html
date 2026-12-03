@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}
+{% block content %}
+    {% include 'parts/navbar.html' %}
+    <iframe src="{{ settings_url }}" title="{% trans %}labels.preferences{% endtrans %}"
+            sandbox="allow-same-origin allow-scripts allow-forms"
+            style="display:block;width:100%;height:calc(100dvh - 70px);min-height:420px;border:0"></iframe>
+{% endblock %}

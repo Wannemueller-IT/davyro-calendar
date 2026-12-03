@@ -60,6 +60,7 @@ class TwigGlobalsMiddleware implements MiddlewareInterface
         $luminance = 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
         $colors['foreground'] = 1.05 / ($luminance + 0.05) >= ($luminance + 0.05) / 0.05918921929582411 ? '#FFFFFF' : '#111827';
         $twig->addGlobal('davyro_brand', $colors);
+        $twig->addGlobal('davyro_color_mode', $session->get('davyro.color_mode', 'light'));
         $twig->addGlobal('davyro_embedded', (bool) $session->get('davyro.embedded', false));
         $twig->addGlobal('displayname', $session->has('displayname') ? $session->get('displayname') : '');
         $twig->addGlobal('calendar_subscriptions', $this->container->get('calendar.subscriptions'));

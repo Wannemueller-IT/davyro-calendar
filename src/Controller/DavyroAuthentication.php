@@ -29,7 +29,7 @@ final class DavyroAuthentication
 
             /** @var RouteParserInterface $routeParser */
             $routeParser = $this->container->get(RouteParserInterface::class);
-            return $response->withStatus(302)->withHeader('Location', $routeParser->urlFor('calendar'));
+            return $response->withStatus(302)->withHeader('Location', $routeParser->urlFor(($query['account_settings'] ?? null) === '1' ? 'account-settings.calendar' : 'calendar'));
         } catch (\Throwable $exception) {
             $this->container->get('monolog')->warning('Davyro calendar SSO failed', [
                 'reason' => $exception->getMessage(),

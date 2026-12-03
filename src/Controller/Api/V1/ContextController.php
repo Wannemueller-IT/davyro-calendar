@@ -73,6 +73,11 @@ final class ContextController extends ApiController
                     'timezone' => (string) ($preferences['timezone'] ?? 'Europe/Berlin'),
                     'week_starts_on' => (int) ($preferences['weekstart'] ?? 1),
                     'default_view' => $view,
+                    'hide_weekends' => (bool) ($preferences['hide_weekends'] ?? false),
+                    'show_now_indicator' => (bool) ($preferences['show_now_indicator'] ?? true),
+                    'show_week_numbers' => (bool) ($preferences['show_week_nb'] ?? false),
+                    'working_hours_start' => $preferences['working_hours_start'] ?? null,
+                    'working_hours_end' => $preferences['working_hours_end'] ?? null,
                 ],
             ],
             'csrf_token' => $this->container->get('csrf.manager')

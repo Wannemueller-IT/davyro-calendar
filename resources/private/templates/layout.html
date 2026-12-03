@@ -10,6 +10,8 @@
             {% endfor %}
         {% endif %}
 
+        <link href="{{ asset('dist/css/brand.css', 'css') }}" rel="stylesheet" type="text/css" />
+        <style>:root { --ci-primary: {{ davyro_brand.primary_color|default('#613583') }}; --ci-primary-foreground: {{ davyro_brand.foreground|default('#FFFFFF') }}; --ci-secondary: {{ davyro_brand.secondary_color|default('#0F766E') }}; }</style>
         {% if print_stylesheets is defined %}
             {% for stylesheet in print_stylesheets %}
             <link href="{{ asset(stylesheet, 'css') }}" rel="stylesheet" media="print" type="text/css" />

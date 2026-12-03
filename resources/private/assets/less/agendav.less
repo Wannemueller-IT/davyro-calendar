@@ -339,7 +339,7 @@ span.fc-event-icons {
 
 td.fc-day-number.fc-today {
   font-weight: bold;
-  color: #3A6440;
+  color: @brand-secondary;
   font-size: 110%;
 }
 
@@ -482,9 +482,9 @@ body.davyro-embedded {
     #shortcut_add_event {
       min-height: 34px;
       padding: 6px 12px;
-      border: 1px solid #6875f5;
+      border: 1px solid @brand-primary;
       border-radius: 4px;
-      background: #6875f5;
+      background: @brand-primary;
       background-image: none;
       box-shadow: none;
       color: #fff;
@@ -493,8 +493,8 @@ body.davyro-embedded {
 
       &:hover,
       &:focus {
-        border-color: #5360d9;
-        background: #5360d9;
+        border-color: darken(@brand-primary, 5%);
+        background: darken(@brand-primary, 5%);
       }
     }
 
@@ -568,9 +568,9 @@ body.davyro-embedded {
       color: #49515c;
 
       &:hover {
-        border-color: #6875f5;
-        background: #eef0ff !important;
-        color: #4f5bd5;
+        border-color: @brand-primary;
+        background: @agendavbgHoverPseudobutton !important;
+        color: @brand-primary;
       }
     }
   }
@@ -622,9 +622,9 @@ body.davyro-embedded {
   }
 
   .fc button.fc-state-active {
-    border-color: #b8cdf0;
-    background: #d9e8fb;
-    color: #26394f;
+    border-color: mix(@brand-primary, #fff, 35%);
+    background: @agendavbgHoverPseudobutton;
+    color: @brand-primary;
   }
 
   .fc button.fc-state-disabled {
@@ -653,11 +653,11 @@ body.davyro-embedded {
   }
 
   .fc-unthemed td.fc-today {
-    background: #edf5ff;
+    background: mix(@brand-secondary, #fff, 9%);
   }
 
   .fc-now-indicator {
-    border-color: #6875f5;
+    border-color: @brand-secondary;
   }
 
   .fc-event {

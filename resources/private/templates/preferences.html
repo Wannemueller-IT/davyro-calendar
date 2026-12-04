@@ -5,16 +5,15 @@
   #prefs_form input[type="radio"], #prefs_form input[type="checkbox"] {
     accent-color: var(--davyro-primary, #613583);
   }
-  #prefs_form .davyro-calendar-preferences-save {
-    background-color: var(--davyro-primary, #613583);
-    border-color: var(--davyro-primary, #613583);
-    color: #fff;
+  /* The legacy Calendar base sets 1rem to 10px. Use the shared button's 13px size. */
+  #prefs_buttons {
+    --davyro-button-font-size: 13px;
   }
 </style>
 {% if not account_settings %}{% include 'parts/navbar.html' %}{% endif %}
 {% if account_settings and preferences_saved %}<p role="status">{% trans %}messages.calendar_preferences_saved{% endtrans %}</p>{% endif %}
   <div class="container">
-    <h1>{% trans %}labels.preferences{% endtrans %}</h1>
+    {% if not account_settings %}<h1>{% trans %}labels.preferences{% endtrans %}</h1>{% endif %}
 
     <div class="preferences-container">
     <form method="post" id="prefs_form">
@@ -213,8 +212,12 @@
 
 {% endif %}
     <div id="prefs_buttons">
-      <input type="submit" class="btn btn-success{% if account_settings %} davyro-calendar-preferences-save{% endif %}" value="{% if account_settings %}{% trans %}labels.save{% endtrans %}{% else %}{% trans %}labels.save_and_return{% endtrans %}{% endif %}">
-      {% if not account_settings %}<a href="{{ url_for('calendar') }}" id="return_button" class="btn btn-link">{% trans %}labels.discard_changes{% endtrans %}</a>{% endif %}
+      {% if account_settings %}
+        <button type="submit" class="davyro-button davyro-button--primary">{% trans %}labels.save{% endtrans %}</button>
+      {% else %}
+        <input type="submit" class="btn btn-success" value="{% trans %}labels.save_and_return{% endtrans %}">
+        <a href="{{ url_for('calendar') }}" id="return_button" class="btn btn-link">{% trans %}labels.discard_changes{% endtrans %}</a>
+      {% endif %}
     </div>
 
     </form>

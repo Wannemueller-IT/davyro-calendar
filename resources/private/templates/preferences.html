@@ -11,11 +11,11 @@
   }
 </style>
 {% if not account_settings %}{% include 'parts/navbar.html' %}{% endif %}
-{% if account_settings and preferences_saved %}<p role="status">{% trans %}messages.calendar_preferences_saved{% endtrans %}</p>{% endif %}
-  <div class="container">
+  <div class="{% if account_settings %}davyro-settings-frame davyro-settings-content davyro-settings-stack{% else %}container{% endif %}">
+    {% if account_settings and preferences_saved %}<p role="status">{% trans %}messages.calendar_preferences_saved{% endtrans %}</p>{% endif %}
     {% if not account_settings %}<h1>{% trans %}labels.preferences{% endtrans %}</h1>{% endif %}
 
-    <div class="preferences-container">
+    <div class="{% if account_settings %}davyro-settings-card{% else %}preferences-container{% endif %}">
     <form method="post" id="prefs_form">
     <input type="hidden" name="_token" value="{{ csrf_token.getValue() }}">
 
@@ -211,7 +211,7 @@
     </div>
 
 {% endif %}
-    <div id="prefs_buttons">
+    <div id="prefs_buttons"{% if account_settings %} class="davyro-settings-actions"{% endif %}>
       {% if account_settings %}
         <button type="submit" class="davyro-button davyro-button--primary">{% trans %}labels.save{% endtrans %}</button>
       {% else %}

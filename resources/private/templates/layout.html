@@ -23,6 +23,7 @@
         {% elseif account_settings|default(false) %}
             <link rel="stylesheet" href="{{ asset('assets/vendor/davyro-ui/tokens.css') }}" />
         {% endif %}
+        {% if account_settings|default(false) %}<link rel="stylesheet" href="{{ asset('assets/vendor/davyro-ui/settings.css') }}" />{% endif %}
         {% if print_stylesheets is defined %}
             {% for stylesheet in print_stylesheets %}
             <link href="{{ asset(stylesheet, 'css') }}" rel="stylesheet" media="print" type="text/css" />

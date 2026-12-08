@@ -169,9 +169,9 @@
 @btn-link-disabled-color:        @gray-light;
 
 // Allows for customizing button radius independently from global border radius
-@btn-border-radius-base:         @border-radius-base;
-@btn-border-radius-large:        @border-radius-large;
-@btn-border-radius-small:        @border-radius-small;
+@btn-border-radius-base:         var(--davyro-button-radius, 8px);
+@btn-border-radius-large:        @btn-border-radius-base;
+@btn-border-radius-small:        @btn-border-radius-base;
 
 
 //== Forms
@@ -191,11 +191,11 @@
 // TODO: Rename `@input-border-radius` to `@input-border-radius-base` in v4
 //** Default `.form-control` border radius
 // This has no effect on `<select>`s in some browsers, due to the limited stylability of `<select>`s in CSS.
-@input-border-radius:            @border-radius-base;
+@input-border-radius:            var(--davyro-control-radius, 8px);
 //** Large `.form-control` border radius
-@input-border-radius-large:      @border-radius-large;
+@input-border-radius-large:      @input-border-radius;
 //** Small `.form-control` border radius
-@input-border-radius-small:      @border-radius-small;
+@input-border-radius-small:      @input-border-radius;
 
 //** Border color for inputs on focus
 @input-border-focus:             #613583;

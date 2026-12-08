@@ -4,6 +4,7 @@
         <title>{{ title }}</title>
         <link rel="shortcut icon" href="{{ asset(favicon, 'img') }}" />
         <meta http-equiv="content-type" content="text/html; charset=utf-8" />
+        <link rel="stylesheet" href="{{ asset('assets/vendor/davyro-ui/radii.css') }}" />
         {% if account_settings|default(false) %}<meta name="viewport" content="width=device-width, initial-scale=1" />{% endif %}
         {% if davyro_shared_ui %}
             <link rel="stylesheet" href="{{ asset('assets/dist/davyro-ui/toast.css') }}" />

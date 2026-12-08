@@ -1,0 +1,10 @@
+/* Older packaged shells still declare individual radius defaults on :root. */
+:root:root {
+    --davyro-surface-radius: 8px;
+    --davyro-button-radius: var(--davyro-surface-radius);
+    --davyro-control-radius: var(--davyro-surface-radius);
+    --davyro-card-radius: var(--davyro-surface-radius);
+    --davyro-dialog-radius: var(--davyro-surface-radius);
+    --davyro-menu-radius: var(--davyro-surface-radius);
+    --davyro-compact-radius: 4px;
+}

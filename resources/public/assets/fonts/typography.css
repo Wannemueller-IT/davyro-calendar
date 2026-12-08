@@ -1,0 +1,13 @@
+@font-face {
+    font-family: Inter;
+    src: url('./Inter-Variable.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* Also take precedence over the font defaults in older shared shell builds. */
+:root:root {
+    --davyro-font-fallback: Arial, 'Liberation Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --davyro-font-family: Inter, var(--davyro-font-fallback);
+}

@@ -1,4 +1,8 @@
 /* Brand colors are independent of light/dark surfaces. Status colors remain semantic. */
+body :is(.ui-widget, .ui-widget input, .ui-widget select, .ui-widget textarea, .ui-widget button, .qtip, .freeow) {
+  font-family: var(--davyro-font-family);
+}
+
 :root {
   --ci-surface: var(--hub-surface, var(--davyro-surface, #FFFFFF));
   --ci-primary: var(--theme-primary, #613583);

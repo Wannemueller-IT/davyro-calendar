@@ -10,4 +10,11 @@ if (source) {
         ['src/toast/toast.css', 'toast.css'],
         ['src/tokens.css', 'tokens.css'],
     ]) await copyFile(resolve(source, file), new URL(name, target));
+    const radii = new URL('radii.css', target);
+    try {
+        await copyFile(resolve(source, 'src/radii.css'), radii);
+    } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        await copyFile(new URL('../resources/public/assets/vendor/davyro-ui/radii.css', import.meta.url), radii);
+    }
 }

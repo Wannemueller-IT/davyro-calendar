@@ -16,6 +16,7 @@
         {% endif %}
 
         <link href="{{ asset('dist/css/brand.css', 'css') }}" rel="stylesheet" type="text/css" />
+        <link rel="stylesheet" href="{{ asset('assets/vendor/davyro-ui/radii.css') }}" />
         <style>:root { --ci-primary: {{ davyro_brand.primary_color|default('#613583') }}; --ci-primary-foreground: {{ davyro_brand.foreground|default('#FFFFFF') }}; --ci-secondary: {{ davyro_brand.secondary_color|default('#0F766E') }}; }</style>
         <link rel="stylesheet" href="{{ asset('assets/davyro-color-mode.css') }}" />
         {% if davyro_shared_ui %}

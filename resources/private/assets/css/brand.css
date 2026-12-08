@@ -23,7 +23,9 @@
 }
 
 a { color: var(--ci-link); }
-.btn-primary, .btn-default, .btn-success, .btn-danger, .btn-warning, .btn-info { border-radius: var(--davyro-button-radius,8px); }
+.panel { border-radius: var(--davyro-card-radius, 8px); }
+.modal-content, .ui-dialog { border-radius: var(--davyro-dialog-radius, 8px); }
+.dropdown-menu, .ui-autocomplete { border-radius: var(--davyro-menu-radius, 8px); }
 .btn-primary, .btn-primary:active, .btn-primary:focus { background: var(--ci-primary); border-color: var(--ci-primary); color: var(--ci-primary-foreground); }
 .btn-primary:hover { background: var(--ci-button-hover); border-color: var(--ci-primary); }
 input:focus, select:focus, textarea:focus { border-color: var(--ci-primary); box-shadow: 0 0 0 2px var(--ci-primary-100); }

@@ -10,6 +10,8 @@ use Doctrine\DBAL\Connection;
 /** Durable hand-off between a committed CalDAV change and Davyro Mail. */
 final readonly class ImipDispatchOutbox
 {
+    private const ACCESS_REVOKED = 'hub_access_revoked';
+
     public function __construct(
         private Connection $db,
         private ImipTransport $bridge,
@@ -63,7 +65,9 @@ final readonly class ImipDispatchOutbox
     public function retryLatest(int $tenantId, int $userId, int $mailAccountId, string $eventUid): ?array
     {
         $latest = $this->latest($tenantId, $userId, $mailAccountId, $eventUid);
-        if ($latest === null || in_array($latest['status'], ['sent', 'processing'], true)) {
+        if ($latest === null || in_array($latest['status'], ['sent', 'processing'], true)
+            || $latest['last_error_code'] === self::ACCESS_REVOKED
+        ) {
             return $latest;
         }
         $this->db->update('davyro_imip_dispatch_outbox', [
@@ -129,13 +133,15 @@ final readonly class ImipDispatchOutbox
         $this->db->executeStatement(
             'UPDATE davyro_imip_dispatch_outbox SET suspended_at = NULL, status = :pending, '
             .'next_attempt_at = :now, updated_at = :now '
-            .'WHERE tenant_id = :tenant AND user_id = :user AND mail_account_id = :mailbox AND sent_at IS NULL',
+            .'WHERE tenant_id = :tenant AND user_id = :user AND mail_account_id = :mailbox AND sent_at IS NULL '
+            .'AND (last_error_code IS NULL OR last_error_code <> :revoked)',
             [
                 'pending' => 'pending',
                 'now' => gmdate('Y-m-d H:i:s'),
                 'tenant' => $tenantId,
                 'user' => $userId,
                 'mailbox' => $mailAccountId,
+                'revoked' => self::ACCESS_REVOKED,
             ]
         );
     }
@@ -188,13 +194,14 @@ final readonly class ImipDispatchOutbox
                 'updated_at' => $now,
                 'sent_at' => $now,
             ], ['id' => $id]);
-        } catch (\Throwable) {
-            $failed = $attempts >= 10;
+        } catch (\Throwable $exception) {
+            $revoked = $exception instanceof ImipAccessRevoked;
+            $failed = $revoked || $attempts >= 10;
             $this->db->update('davyro_imip_dispatch_outbox', [
                 'status' => $failed ? 'failed' : 'pending',
                 'attempt_count' => $attempts,
                 'next_attempt_at' => $failed ? null : gmdate('Y-m-d H:i:s', time() + min(3600, 30 * (2 ** min(7, $attempts)))),
-                'last_error_code' => 'mail_bridge_unavailable',
+                'last_error_code' => $revoked ? self::ACCESS_REVOKED : 'mail_bridge_unavailable',
                 'updated_at' => gmdate('Y-m-d H:i:s'),
             ], ['id' => $id]);
         }

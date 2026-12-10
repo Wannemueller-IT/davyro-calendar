@@ -9,6 +9,31 @@ use PHPUnit\Framework\TestCase;
 
 final class ImipDispatchOutboxTest extends TestCase
 {
+    public function test_revoked_dispatch_cannot_be_retried_or_reactivated_by_mailbox_restore(): void
+    {
+        $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $db->executeStatement(<<<'SQL'
+CREATE TABLE davyro_imip_dispatch_outbox (
+ id VARCHAR(36) PRIMARY KEY, tenant_id INTEGER, user_id INTEGER, mail_account_id INTEGER,
+ event_uid VARCHAR(512), method VARCHAR(16), message TEXT, status VARCHAR(16), attempt_count INTEGER,
+ next_attempt_at TEXT NULL, last_error_code VARCHAR(64) NULL, suspended_at TEXT NULL,
+ created_at TEXT, updated_at TEXT, sent_at TEXT NULL
+)
+SQL);
+        $transport = $this->createMock(ImipTransport::class);
+        $transport->expects($this->once())->method('sendImipMessage')->willThrowException(new ImipAccessRevoked());
+        $outbox = new ImipDispatchOutbox($db, $transport);
+        $context = ['tenant_id' => 1, 'user_id' => 2, 'mail_account_id' => 3];
+        $revoked = $outbox->queueAndAttempt('valid MIME message', $context, 'event-uid', 'REQUEST');
+        $this->assertSame('failed', $revoked['status']);
+        $this->assertSame('hub_access_revoked', $revoked['last_error_code']);
+        $this->assertNull($db->fetchOne('SELECT next_attempt_at FROM davyro_imip_dispatch_outbox'));
+        $outbox->archiveMailbox(1, 2, 3);
+        $outbox->restoreMailbox(1, 2, 3);
+        $this->assertSame('failed', $outbox->retryLatest(1, 2, 3, 'event-uid')['status']);
+        $this->assertSame(0, $outbox->dispatchDue()['processed']);
+    }
+
     public function testBridgeFailureRemainsDurableAndManualRetryDeliversTheSameMessage(): void
     {
         $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);

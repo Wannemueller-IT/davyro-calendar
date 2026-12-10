@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AgenDAV\Davyro;
 
+use AgenDAV\Davyro\Outbox\ImipAccessRevoked;
 use AgenDAV\Davyro\Outbox\ImipTransport;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
@@ -55,7 +56,7 @@ final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthor
             'body' => $body,
             'allow_redirects' => false,
         ]);
-        if ($response->getStatusCode() === 401) {
+        if (in_array($response->getStatusCode(), [401, 403], true)) {
             return false;
         }
         if ($response->getStatusCode() !== 200 || $response->getBody()->getSize() > 4096) {
@@ -301,6 +302,12 @@ final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthor
             ],
             'body' => $message,
         ]);
+
+        if ($response->getStatusCode() === 403
+            && (json_decode((string) $response->getBody(), true)['error_code'] ?? null) === 'hub_access_revoked'
+        ) {
+            throw new ImipAccessRevoked('Hub revoked access before calendar delivery');
+        }
 
         if (!in_array($response->getStatusCode(), [200, 202], true)) {
             throw new RuntimeException('Davyro Mail rejected the iMIP message');

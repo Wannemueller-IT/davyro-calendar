@@ -16,11 +16,12 @@ final class CalendarSessionClientTest extends TestCase
     public function testSessionCheckIsSignedAndBoundToTheOwnerWithoutMailboxCredentials(): void
     {
         $history = [];
-        $stack = HandlerStack::create(new MockHandler([new Response(200, [], '{"valid":true,"color_mode":"system"}'), new Response(401)]));
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], '{"valid":true,"color_mode":"system"}'), new Response(401), new Response(403)]));
         $stack->push(Middleware::history($history));
         $client = new CalendarBridgeClient('http://portal', 'test-secret', new Client(['base_uri' => 'http://portal/', 'handler' => $stack, 'http_errors' => false]));
         $this->assertTrue($client->checkSession(12, 1, 5));
         $this->assertSame('system', $client->colorMode());
+        $this->assertFalse($client->checkSession(12, 1, 5));
         $this->assertFalse($client->checkSession(12, 1, 5));
         $this->assertNull($client->colorMode());
         $request = $history[0]['request'];

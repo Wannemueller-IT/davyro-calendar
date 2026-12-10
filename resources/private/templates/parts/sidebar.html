@@ -52,6 +52,22 @@
   </div><!-- panel -->
   {% endif %}
 
+{% if davyro_sidebar_url|default(false) and not davyro_embedded %}
+  <iframe id="davyro-sidebar-controls" src="{{ davyro_sidebar_url }}"
+    title="{{ lang starts with 'de' ? 'Sprache, Chat und KI-Chat' : 'Language, chat and AI chat' }}"
+    style="display:block;width:100%;height:128px;border:0"
+    sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <script>
+    window.addEventListener('message', function (event) {
+      var frame = document.getElementById('davyro-sidebar-controls');
+      if (frame && event.source === frame.contentWindow && event.origin === new URL(frame.src).origin
+          && event.data?.type === 'davyro:sidebar-locale' && ['de', 'en'].includes(event.data.locale)) {
+        window.location.reload();
+      }
+    });
+  </script>
+{% endif %}
+
   <div id="footer">
   {% if footer %}
   <p>{{ footer|raw }}</p>

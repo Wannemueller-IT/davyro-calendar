@@ -13,6 +13,7 @@ use RuntimeException;
 final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthority
 {
     private ?string $colorMode = null;
+    private ?string $locale = null;
     private array $settingsOrigins = [];
     private ?string $settingsUrl = null;
 
@@ -31,6 +32,11 @@ final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthor
         return $this->colorMode;
     }
 
+    public function locale(): ?string
+    {
+        return $this->locale;
+    }
+
     public function __construct(
         private readonly string $mailInternalUrl,
         private readonly string $sharedSecret,
@@ -44,6 +50,7 @@ final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthor
     public function checkSession(int $reference, int $tenantId, int $userId): bool
     {
         $this->colorMode = null;
+        $this->locale = null;
         $this->settingsOrigins = [];
         $this->settingsUrl = null;
         if ($reference < 1 || $tenantId < 1 || $userId < 1) {
@@ -65,6 +72,11 @@ final class CalendarBridgeClient implements ImipTransport, CalendarSessionAuthor
         $payload = json_decode((string) $response->getBody(), true);
         if (!is_array($payload) || !is_bool($payload['valid'] ?? null)) {
             throw new RuntimeException('Invalid calendar session validation response');
+        }
+
+        $locale = $payload['locale'] ?? null;
+        if ($payload['valid'] && in_array($locale, ['de', 'en'], true)) {
+            $this->locale = $locale;
         }
 
         $mode = $payload['color_mode'] ?? null;

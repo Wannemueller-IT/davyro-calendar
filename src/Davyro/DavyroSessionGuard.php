@@ -24,6 +24,7 @@ final class DavyroSessionGuard
             && $this->authority->checkSession($reference, $tenantId, $userId);
         if ($valid && $this->authority instanceof CalendarBridgeClient) {
             $this->session->set('davyro.color_mode', $this->authority->colorMode());
+            $this->session->set('davyro.locale', $this->authority->locale());
             $this->session->set('davyro.settings_origins', $this->authority->settingsOrigins());
             $this->session->set('davyro.settings_url', $this->authority->settingsUrl());
         }

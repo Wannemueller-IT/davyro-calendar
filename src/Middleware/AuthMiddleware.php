@@ -93,12 +93,21 @@ class AuthMiddleware implements MiddlewareInterface
         $userContext->setTimezone((string) $preferences->get('timezone'));
 
         $translator = $this->container->get('translator');
-        $locale = (string) $preferences->get('language');
+        $session = $this->container->get('session');
+        $locale = match ($session->get('davyro.locale')) {
+            'de' => 'de_DE',
+            'en' => 'en',
+            default => (string) $preferences->get('language'),
+        };
         $translator->setLocale($locale);
 
         // Twig middleware runs before, overwrite app language with the user settings with english as fallback
         $twig = $this->container->get('twig');
         $twig->addGlobal('lang', $locale);
+        $settingsUrl = $session->get('davyro.settings_url');
+        $twig->addGlobal('davyro_sidebar_url', is_string($settingsUrl)
+            ? str_replace('/account/settings/embedded?', '/account/sidebar/embedded?', $settingsUrl)
+            : null);
         $twig->addGlobal('davyro_color_mode', $this->container->get('session')->get('davyro.color_mode', 'light'));
         $translations = $translator->getCatalogue($locale)->all('messages');
         $twig->addGlobal('translations', $translations ?: $translator->getCatalogue('en')->all('messages'));

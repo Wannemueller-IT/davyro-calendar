@@ -44,7 +44,7 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
         $hub = $this->container?->has('davyro.hub_url') ? $this->container->get('davyro.hub_url') : null;
         $url = is_string($hub) ? parse_url($hub) : false;
         $route = $request->getAttribute(\Slim\Routing\RouteContext::ROUTE);
-        if ($route?->getName() === 'suite.settings' && is_array($url)
+        if (in_array($route?->getName(), ['suite.settings', 'calendar'], true) && is_array($url)
             && in_array($url['scheme'] ?? '', ['https', 'http'], true)
             && preg_match('/^(?:[a-z0-9.-]+|\[[a-f0-9:]+\])$/iD', $url['host'] ?? '')) {
             $hubOrigin = $url['scheme'].'://'.$url['host'].(isset($url['port']) ? ':'.$url['port'] : '');

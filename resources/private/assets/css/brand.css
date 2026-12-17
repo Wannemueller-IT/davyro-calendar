@@ -43,3 +43,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--ci-primary); box
 }
 
 :is(.bg-teal-500, .bg-teal-600, .bg-teal-700).text-white { color: var(--ci-secondary-foreground); }
+
+/* The shared-calendar visibility action follows the configured button color. */
+#toggle_all_shared_calendars :is(.fa-eye, .fa-eye-slash) {
+    color: var(--ci-button, var(--ci-primary));
+}

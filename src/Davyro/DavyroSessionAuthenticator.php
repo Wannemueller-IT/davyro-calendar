@@ -49,7 +49,7 @@ final class DavyroSessionAuthenticator
         $mailboxes = $this->validatedMailboxes($payload['mailboxes'] ?? null);
         $selectedMailbox = $this->selectMailbox($mailboxes, $payload['initial_mail_account_id'] ?? null);
         $email = (string) $selectedMailbox['email'];
-        $displayName = trim((string) ($user['name'] ?? '')) ?: $email;
+        $displayName = $this->requiredString($user, 'name');
         if (mb_strlen($displayName) > 160) {
             throw new \RuntimeException('Calendar display name is invalid');
         }
@@ -155,7 +155,7 @@ final class DavyroSessionAuthenticator
     /** @param array<string, mixed> $payload */
     private function requiredString(array $payload, string $key): string
     {
-        $value = trim((string) ($payload[$key] ?? ''));
+        $value = is_string($payload[$key] ?? null) ? trim($payload[$key]) : '';
         if ($value === '') {
             throw new \RuntimeException("Missing bridge field: $key");
         }

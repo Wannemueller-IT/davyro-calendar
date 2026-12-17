@@ -164,6 +164,15 @@ SQL);
             ]],
         ];
 
+        $incomplete = $payload;
+        unset($incomplete['user']['name']);
+        try {
+            $method->invoke($authenticator, $incomplete, true);
+            self::fail('A mailbox address must not replace the Hub name');
+        } catch (\RuntimeException $error) {
+            self::assertSame('Missing bridge field: name', $error->getMessage());
+        }
+
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('stale or inactive');
         $method->invoke($authenticator, $payload, true);

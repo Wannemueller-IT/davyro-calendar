@@ -12,6 +12,7 @@ use AgenDAV\Controller\Principals;
 use AgenDAV\Controller\InternalMailboxLifecycleController;
 use AgenDAV\Controller\Api\V1\CalendarsController as ApiCalendarsController;
 use AgenDAV\Controller\Api\V1\ContextController as ApiContextController;
+use AgenDAV\Controller\Api\V1\PreferencesController as ApiPreferencesController;
 use AgenDAV\Controller\Api\V1\EventsController as ApiEventsController;
 use AgenDAV\Controller\Api\V1\EventDeliveryController as ApiEventDeliveryController;
 use AgenDAV\Controller\Api\V1\InvitationsController as ApiInvitationsController;
@@ -53,6 +54,8 @@ return function (App $app) {
 
     $app->group('/api/v1', function (RouteCollectorProxy $api) {
         $api->get('/context', ApiContextController::class)->setName('api.v1.context');
+        $api->get('/preferences', ApiPreferencesController::class.':read')->setName('api.v1.preferences.read');
+        $api->patch('/preferences', ApiPreferencesController::class.':update')->setName('api.v1.preferences.update');
         $api->get('/mailboxes/{mailbox_id}/calendars', ApiCalendarsController::class.':list');
         $api->post('/mailboxes/{mailbox_id}/calendars', ApiCalendarsController::class.':create');
         $api->patch('/calendars/{id}', ApiCalendarsController::class.':update');

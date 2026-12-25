@@ -60,6 +60,8 @@ final class CalendarApiV1ContractTest extends TestCase
         foreach ([
             'POST /api/v1/session',
             'GET /api/v1/context',
+            'GET /api/v1/preferences',
+            'PATCH /api/v1/preferences',
             'GET /api/v1/mailboxes/{mailbox_id}/calendars',
             'POST /api/v1/mailboxes/{mailbox_id}/calendars',
             'PATCH /api/v1/calendars/{id}',

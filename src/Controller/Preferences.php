@@ -33,6 +33,11 @@ use Slim\Routing\RouteContext;
 
 class Preferences
 {
+    public const ACCOUNT_FIELDS = [
+        'timezone', 'weekstart', 'show_week_nb', 'show_now_indicator', 'default_view',
+        'hide_weekends', 'working_hours_start', 'working_hours_end',
+    ];
+
     public function __construct(private ContainerInterface $container)
     {
     }
@@ -88,14 +93,29 @@ class Preferences
     ): ResponseInterface {
         $input = (array) ($request->getParsedBody() ?? []);
         $inSettings = RouteContext::fromRequest($request)->getRoute()?->getName() === 'account-settings.calendar.save';
+        $this->store($request, $input, $inSettings);
+
+        /** @var RouteParserInterface $routeParser */
+        $routeParser = $this->container->get(RouteParserInterface::class);
+        $destination = $inSettings ? $routeParser->urlFor('account-settings.calendar', [], ['saved' => '1']) : $routeParser->urlFor('calendar');
+
+        return $response->withStatus(302)->withHeader('Location', $destination);
+    }
+
+    public function accountValues(): array
+    {
+        $preferences = $this->container->get(UserContext::class)->getPreferences();
+
+        return array_intersect_key($preferences->getAll(), array_flip(self::ACCOUNT_FIELDS));
+    }
+
+    public function store(ServerRequestInterface $request, array $input, bool $inSettings): void
+    {
         $preferences = $this->container->get(UserContext::class)->getPreferences();
         if ($inSettings) {
             // Profile fields owned by the legacy view are not exposed in the
             // Hub; preserve their stored values when saving native options.
-            $input = array_intersect_key($input, array_flip([
-                'timezone', 'weekstart', 'show_week_nb', 'show_now_indicator', 'default_view',
-                'hide_weekends', 'working_hours_start', 'working_hours_end',
-            ])) + array_intersect_key($preferences->getAll(), array_flip([
+            $input = array_intersect_key($input, array_flip(self::ACCOUNT_FIELDS)) + array_intersect_key($preferences->getAll(), array_flip([
                 'language', 'default_calendar', 'date_format', 'time_format', 'list_days',
             ]));
         }
@@ -121,22 +141,17 @@ class Preferences
             'time_format' => $input['time_format'],
             'weekstart' => $input['weekstart'],
             'default_calendar' => $input['default_calendar'],
-            'show_week_nb' => ($input['show_week_nb'] ?? null) === 'true',
-            'show_now_indicator' => ($input['show_now_indicator'] ?? null) === 'true',
+            'show_week_nb' => in_array($input['show_week_nb'] ?? null, [true, 'true'], true),
+            'show_now_indicator' => in_array($input['show_now_indicator'] ?? null, [true, 'true'], true),
             'list_days' => $input['list_days'] ?? null,
             'default_view' => $input['default_view'] ?? null,
             'default_reminder' => $inSettings ? $preferences->get('default_reminder') : $this->parseDefaultReminder($input),
-            'hide_weekends' => ($input['hide_weekends'] ?? null) === 'true',
+            'hide_weekends' => in_array($input['hide_weekends'] ?? null, [true, 'true'], true),
             'working_hours_start' => $this->parseWorkingHour($input['working_hours_start'] ?? null),
             'working_hours_end' => $this->parseWorkingHour($input['working_hours_end'] ?? null, allowEndOfDay: true),
         ]);
         $this->container->get('preferences.repository')->save($username, $preferences);
 
-        /** @var RouteParserInterface $routeParser */
-        $routeParser = $this->container->get(RouteParserInterface::class);
-        $destination = $inSettings ? $routeParser->urlFor('account-settings.calendar', [], ['saved' => '1']) : $routeParser->urlFor('calendar');
-
-        return $response->withStatus(302)->withHeader('Location', $destination);
     }
 
     private function parseWorkingHour(?string $value, bool $allowEndOfDay = false): ?string

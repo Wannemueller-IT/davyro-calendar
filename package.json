@@ -62,7 +62,7 @@
     "clean-css-cli": "^5.6.3"
   },
   "overrides": {
-    "glob": "^15.0.2",
+    "glob": "^15.0.20",
     "minimatch": "^11.0.1",
     "dustjs-helpers": {
       "dustjs-linkedin": "$dustjs-linkedin"
